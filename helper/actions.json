@@ -1,0 +1,75 @@
+{
+  "_comment": "Allow-list of everything the Run Lab can do. The helper refuses any action or parameter not listed here. Commands run with bash in the helper's environment. {param} placeholders are filled only with validated values. Any command containing TODO is treated as not configured yet.",
+
+  "incidents": [
+    {"key": "p1", "problem_id": "service_wrong_pod_selection_hotel_reservation",       "app": "Hotel Reservation", "set": "pilot"},
+    {"key": "p2", "problem_id": "finalizer_deadlock_controller_hotel_reservation",     "app": "Hotel Reservation", "set": "pilot"},
+    {"key": "p3", "problem_id": "search_rate_retry_collapse_hotel_reservation",        "app": "Hotel Reservation", "set": "pilot"},
+    {"key": "p4", "problem_id": "service_dns_resolution_failure_social_network",       "app": "Social Network",    "set": "pilot"},
+    {"key": "p5", "problem_id": "rolling_update_misconfigured_social_network",         "app": "Social Network",    "set": "pilot"},
+    {"key": "h1", "problem_id": "missing_configmap_hotel_reservation",                 "app": "Hotel Reservation", "set": "heldout"},
+    {"key": "h2", "problem_id": "wrong_service_selector_hotel_reservation",            "app": "Hotel Reservation", "set": "heldout"},
+    {"key": "h3", "problem_id": "readiness_probe_misconfiguration_hotel_reservation",  "app": "Hotel Reservation", "set": "heldout"},
+    {"key": "h4", "problem_id": "liveness_probe_too_aggressive_hotel_reservation",     "app": "Hotel Reservation", "set": "heldout"},
+    {"key": "h5", "problem_id": "configmap_drift_hotel_reservation",                   "app": "Hotel Reservation", "set": "heldout"},
+    {"key": "h6", "problem_id": "service_port_conflict_social_network",                "app": "Social Network",    "set": "heldout"},
+    {"key": "h7", "problem_id": "wrong_dns_policy_social_network",                     "app": "Social Network",    "set": "heldout"},
+    {"key": "h8", "problem_id": "taint_no_toleration_social_network",                  "app": "Social Network",    "set": "heldout"},
+    {"key": "h9", "problem_id": "init_container_dependency_hang_social_network",       "app": "Social Network",    "set": "heldout"}
+  ],
+
+  "actions": {
+    "health_check": {
+      "label": "Cluster health check",
+      "group": "cluster",
+      "params": {},
+      "steps": [
+        {"name": "Nodes", "cmd": "kubectl get nodes -o wide"},
+        {"name": "Taints", "cmd": "kubectl get nodes -o custom-columns=NODE:.metadata.name,TAINTS:.spec.taints --no-headers"},
+        {"name": "Namespaces", "cmd": "kubectl get ns"},
+        {"name": "Problem pods", "cmd": "kubectl get pods -A --field-selector=status.phase!=Running,status.phase!=Succeeded || true"}
+      ]
+    },
+    "health_fix": {
+      "label": "Fix common cluster problems",
+      "group": "cluster",
+      "params": {},
+      "steps": [
+        {"name": "Restart NotReady nodes", "cmd": "for n in $(kubectl get nodes --no-headers | awk '$2!=\"Ready\"{print $1}'); do echo \"restarting containerd+kubelet on $n\"; docker exec \"$n\" systemctl restart containerd kubelet; done; sleep 15; kubectl get nodes"},
+        {"name": "Clear leftover fault taints", "cmd": "kubectl taint nodes --all sre-fault- 2>&1 | grep -v 'not found' || true"},
+        {"name": "Delete leftover app namespaces", "cmd": "for ns in ${RCA_CLEANUP_NAMESPACES}; do kubectl get ns \"$ns\" >/dev/null 2>&1 && kubectl delete ns \"$ns\" --wait=true --timeout=180s || echo \"$ns: not present\"; done"},
+        {"name": "Final check", "cmd": "kubectl get nodes; kubectl get ns"}
+      ]
+    },
+    "baseline": {
+      "label": "Run baseline agent (STRATUS + judge)",
+      "group": "run",
+      "run_type": "baseline",
+      "params": {"incident": "incident"},
+      "steps": [
+        {"name": "Run STRATUS on the incident", "cmd": "TODO: fill from your existing baseline command, using {problem_id}"},
+        {"name": "Collect + push results", "cmd": "collect"}
+      ]
+    },
+    "verifier": {
+      "label": "Run claim verifier",
+      "group": "run",
+      "run_type": "verifier",
+      "params": {"incident": "incident", "delay": {"type": "int", "min": 0, "max": 900, "default": 180}},
+      "steps": [
+        {"name": "Inject fault, run agent, verify claims", "cmd": "TODO: fill from heldout_eval.py usage, using {problem_id} and VERIFY_DELAY={delay}"},
+        {"name": "Collect + push results", "cmd": "collect"}
+      ]
+    },
+    "feedback": {
+      "label": "Run feedback loop",
+      "group": "run",
+      "run_type": "feedback",
+      "params": {"incident": "incident"},
+      "steps": [
+        {"name": "Re-run agent with verifier feedback", "cmd": "TODO: fill from run_feedback.sh, using {problem_id} and {incident_key}"},
+        {"name": "Collect + push results", "cmd": "collect"}
+      ]
+    }
+  }
+}
