@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div class="chrome">
 <header class="topbar">
   <div class="brand">
     <img src="icons/icon-192.png" alt="" width="30" height="30">
@@ -38,11 +39,17 @@
   </div>
 </header>
 
-<div class="banner" id="demoBanner" hidden>
-  Showing <b>demo data</b> (Mathin's runs from Oct–Nov 2026). Open <b>Settings</b>, enter the repo, then press <b>Fetch latest</b>.
+<nav class="tabs" role="tablist">
+  <button class="tab active" role="tab" data-view="board" aria-selected="true">Runs board</button>
+  <button class="tab" role="tab" data-view="lab" aria-selected="false">Run Lab <span class="dot" id="labDot" title="Helper not connected"></span></button>
+</nav>
 </div>
 
-<main class="wrap">
+<div class="banner" id="demoBanner" hidden>
+  Showing <b>demo data</b> (Mathin's runs from Oct–Nov 2026). It switches to live data as soon as someone pushes a run.
+</div>
+
+<main class="wrap" id="view-board">
   <section class="kpis" id="kpis"></section>
 
   <section class="panel">
@@ -68,6 +75,60 @@
   </section>
 </main>
 
+<main class="wrap" id="view-lab" hidden>
+  <div class="lab">
+    <div class="lab-left">
+      <section class="card" id="connCard"></section>
+
+      <section class="card">
+        <div class="card-head"><h3>Cluster</h3><span class="hint">kind cluster on this laptop</span></div>
+        <p class="card-text">Check nodes, taints and namespaces. <b>Fix</b> restarts NotReady nodes, clears leftover <code>sre-fault</code> taints and deletes leftover app namespaces.</p>
+        <div class="row">
+          <button class="btn" data-act="health_check">Check health</button>
+          <button class="btn warn" data-act="health_fix" data-confirm="1">Fix problems</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h3>Start a run</h3><span class="hint" id="runReady"></span></div>
+        <div class="seg" id="runType">
+          <button data-t="baseline" class="on">Baseline</button>
+          <button data-t="verifier">Verifier</button>
+          <button data-t="feedback">Feedback loop</button>
+        </div>
+        <p class="card-text" id="runDesc"></p>
+        <div class="form-grid">
+          <label class="fld"><span>App</span><select id="runApp"></select></label>
+          <label class="fld"><span>Incident</span><select id="runInc"></select></label>
+          <label class="fld" id="delayFld" hidden><span>Verify after (seconds)</span><input id="runDelay" type="number" min="0" max="900" step="10" value="180"></label>
+        </div>
+        <div class="row"><button class="btn primary" id="runBtn">Run</button><span class="hint" id="runMsg"></span></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h3>Jobs on this laptop</h3><span class="hint" id="queueInfo"></span></div>
+        <div class="jobs" id="jobList"><div class="muted">No jobs yet.</div></div>
+      </section>
+    </div>
+
+    <section class="card console-card">
+      <div class="console-head">
+        <div>
+          <div class="drawer-kicker" id="cKicker">Console</div>
+          <h3 id="cTitle">Pick or start a job</h3>
+        </div>
+        <div class="row">
+          <span id="cStatus"></span><span class="hint mono" id="cTime"></span>
+          <label class="hint auto"><input type="checkbox" id="autoScroll" checked> auto-scroll</label>
+          <button class="btn danger" id="stopBtn" hidden>Stop</button>
+        </div>
+      </div>
+      <ol class="steps" id="cSteps"></ol>
+      <pre class="console mono" id="console"></pre>
+    </section>
+  </div>
+</main>
+
 <aside class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer-head">
     <div><div class="drawer-kicker" id="dKicker"></div><h2 id="dTitle"></h2></div>
@@ -81,12 +142,16 @@
   <form method="dialog" class="settings-form" id="settingsForm">
     <h2>Settings</h2>
     <label>GitHub repo <span class="hint">owner/name, public</span>
-      <input name="repo" placeholder="e.g. mathinm/capstone-rca" required pattern="[\w.-]+/[\w.-]+"></label>
+      <input name="repo" placeholder="e.g. Mathinm/rca-run-board" required pattern="[\w.-]+/[\w.-]+"></label>
     <label>Branch <input name="branch" placeholder="main"></label>
     <label>Data folder <span class="hint">where the per-person .jsonl files live</span>
       <input name="folder" placeholder="runs"></label>
     <label>Team members <span class="hint">one file per person: runs/&lt;name&gt;.jsonl</span>
       <input name="members" placeholder="mathin, pandu, snehitha, parinitha"></label>
+    <h3 class="settings-sub">Run Lab helper <span class="hint">runs on this laptop, in WSL</span></h3>
+    <label>Helper address <input name="helperUrl" placeholder="http://127.0.0.1:8765"></label>
+    <label>Helper key <span class="hint">printed when you start the helper; stays in this browser only</span>
+      <input name="helperKey" type="password" autocomplete="off" placeholder="paste key"></label>
     <div class="settings-actions">
       <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
       <button class="btn primary" value="save">Save &amp; fetch</button>
@@ -96,5 +161,6 @@
 
 <script src="demo-data.js"></script>
 <script src="app.js"></script>
+<script src="runlab.js"></script>
 </body>
 </html>
