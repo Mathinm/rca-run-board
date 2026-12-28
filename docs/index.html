@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RCA Run Board</title>
+<meta name="description" content="Team dashboard for SREGym runs: baseline agent, claim verifier and feedback loop.">
+<meta name="theme-color" content="#0f1a2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="" width="30" height="30">
+    <div>
+      <div class="brand-name">RCA Run Board</div>
+      <div class="brand-sub" id="repoLabel">Verified Diagnosis &amp; Gated Mitigation</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="fetch-status" id="fetchStatus">Not fetched yet</span>
+    <button class="btn primary" id="fetchBtn" title="Fetch the latest runs from GitHub">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 4a8 8 0 0 1 7.75 6h-2.1A6 6 0 1 0 18 14h2.05A8 8 0 1 1 12 4Zm5 0 4 4-4 4V9.5h-3v-3h3V4Z"/></svg>
+      <span>Fetch latest</span>
+    </button>
+    <button class="btn icon" id="themeBtn" title="Toggle light / dark">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+    </button>
+    <button class="btn icon" id="settingsBtn" title="Settings">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4L10.6 6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2.1-1.6ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="banner" id="demoBanner" hidden>
+  Showing <b>demo data</b> (Mathin's runs from Oct–Nov 2026). Open <b>Settings</b>, enter the repo, then press <b>Fetch latest</b>.
+</div>
+
+<main class="wrap">
+  <section class="kpis" id="kpis"></section>
+
+  <section class="panel">
+    <div class="filters" id="filters">
+      <div class="search">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M10 4a6 6 0 1 0 3.7 10.7l4.8 4.8 1.4-1.4-4.8-4.8A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
+        <input id="q" type="search" placeholder="Search incident, diagnosis, notes…" autocomplete="off">
+      </div>
+      <div class="filter-grid" id="filterGrid"></div>
+      <div class="filter-foot">
+        <span id="countLabel"></span>
+        <button class="btn ghost" id="clearBtn">Clear filters</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="runsTable">
+        <thead><tr id="headRow"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden>No runs match these filters.</div>
+    </div>
+  </section>
+</main>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div><div class="drawer-kicker" id="dKicker"></div><h2 id="dTitle"></h2></div>
+    <button class="btn icon" id="dClose" title="Close">✕</button>
+  </div>
+  <div class="drawer-body" id="dBody"></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<dialog id="settings">
+  <form method="dialog" class="settings-form" id="settingsForm">
+    <h2>Settings</h2>
+    <label>GitHub repo <span class="hint">owner/name, public</span>
+      <input name="repo" placeholder="e.g. mathinm/capstone-rca" required pattern="[\w.-]+/[\w.-]+"></label>
+    <label>Branch <input name="branch" placeholder="main"></label>
+    <label>Data folder <span class="hint">where the per-person .jsonl files live</span>
+      <input name="folder" placeholder="runs"></label>
+    <label>Team members <span class="hint">one file per person: runs/&lt;name&gt;.jsonl</span>
+      <input name="members" placeholder="mathin, pandu, snehitha, parinitha"></label>
+    <div class="settings-actions">
+      <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn primary" value="save">Save &amp; fetch</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="demo-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
