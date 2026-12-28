@@ -8,7 +8,7 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } }
   };
 
-  const DEFAULTS = { repo: "", branch: "main", folder: "runs", members: "mathin, pandu, snehitha, parinitha" };
+  const DEFAULTS = { repo: "Mathinm/rca-run-board", branch: "main", folder: "runs", members: "mathin, pandu, snehitha, parinitha" };
   let cfg = Object.assign({}, DEFAULTS, store.get("rcarb.cfg", {}));
   let cache = store.get("rcarb.cache", null); // {runs, fetchedAt, errors}
   let runs = [];
@@ -220,6 +220,10 @@
     btn.classList.remove("loading"); btn.disabled = false;
     if (!all.length && errors.length === members().length && results.every((r) => r.status === "rejected")) {
       $("#fetchStatus").textContent = "Fetch failed"; $("#fetchStatus").title = errors.join("\n"); return;
+    }
+    if (!all.length) { // repo reachable but nobody has pushed runs yet → keep demo data
+      setRuns(window.DEMO_RUNS || [], true);
+      $("#fetchStatus").textContent = "No runs pushed yet · showing demo"; $("#fetchStatus").title = errors.join("\n"); return;
     }
     cache = { runs: all, fetchedAt: Date.now(), errors };
     store.set("rcarb.cache", cache);
